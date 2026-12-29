@@ -27,7 +27,7 @@ with [Elle Buser](https://ellebuser.github.io/) and [Emma Hart](https://math.emo
 
 2026:
 
-* (Upcoming) [Arbeitsgemeinschaft on New Homological Methods in Toric Geometry](https://www.commalg.org/event/oberwolfach-arbeitsgemeinschaft-on-new-homological-methods-in-toric-geometry/) at Oberwolfach Research Institute for Mathematics, Germany
+* [Arbeitsgemeinschaft on New Homological Methods in Toric Geometry](https://www.commalg.org/event/oberwolfach-arbeitsgemeinschaft-on-new-homological-methods-in-toric-geometry/) at Oberwolfach Research Institute for Mathematics, Germany
 * [URiCA](https://urica-unl.github.io/) (Upcoming Researchers in Commutative Algebra) at University of Nebraska-Lincoln
 * [Pan-American School in Commutative Algebra 2.0](https://jack-jeffries.github.io/PASCA26/PASCA.html) at CIMAT, Mexico
 * [CA+](https://www-users.cse.umn.edu/~cberkesc/CA/CA2026.html) at Iowa State University
