@@ -1,28 +1,94 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-require "w3c_validators"
+require "json"
+require "net/http"
+require "uri"
 
-def validator(file)
-  extension = File.extname(file)
-  if extension == ".html"
-    W3CValidators::NuValidator.new
-  elsif extension == ".css"
-    W3CValidators::CSSValidator.new
+NU_VALIDATOR_URL = "https://validator.w3.org/nu/?out=json"
+CSS_VALIDATOR_URL = "https://jigsaw.w3.org/css-validator/validator"
+
+def post_with_redirects(url_str, content_type, body, limit = 5)
+  raise "Too many redirects for #{url_str}" if limit <= 0
+
+  uri = URI(url_str)
+  http = Net::HTTP.new(uri.host, uri.port)
+  http.use_ssl = uri.scheme == "https"
+  http.open_timeout = 15
+  http.read_timeout = 30
+
+  req = Net::HTTP::Post.new(uri.request_uri)
+  req["Content-Type"] = content_type
+  req["User-Agent"] = "github-pages-validator/1.0"
+  req.body = body
+
+  res = http.request(req)
+  if res.is_a?(Net::HTTPRedirection) && res["location"]
+    next_url = URI.join(uri, res["location"]).to_s
+    return post_with_redirects(next_url, content_type, body, limit - 1)
   end
+
+  res.value
+  res
+end
+
+def validate_html(path)
+  body = File.read(path)
+  res = post_with_redirects(NU_VALIDATOR_URL, "text/html; charset=utf-8", body)
+  data = JSON.parse(res.body)
+  messages = data.fetch("messages", [])
+  errors = messages.select { |m| m["type"] == "error" }
+  errors.map { |m| "Line #{m['lastLine']}: #{m['message']}" }
+end
+
+def validate_css(path)
+  body = File.read(path)
+  uri = URI(CSS_VALIDATOR_URL)
+  form_data = URI.encode_www_form("text" => body, "output" => "json")
+
+  http = Net::HTTP.new(uri.host, uri.port)
+  http.use_ssl = uri.scheme == "https"
+  http.open_timeout = 15
+  http.read_timeout = 30
+
+  req = Net::HTTP::Post.new("#{uri.path}?output=json")
+  req["Content-Type"] = "application/x-www-form-urlencoded"
+  req["User-Agent"] = "github-pages-validator/1.0"
+  req.body = form_data
+
+  res = http.request(req)
+  # Follow redirects if needed via the same helper if you hit 301/302/307/308
+  if res.is_a?(Net::HTTPRedirection) && res["location"]
+    next_url = URI.join(uri, res["location"]).to_s
+    res = post_with_redirects(next_url, "application/x-www-form-urlencoded", form_data)
+  end
+
+  res.value
+  data = JSON.parse(res.body)
+  css_validation = data.fetch("cssvalidation", {})
+  errors = css_validation.fetch("errors", [])
+  errors.map { |e| "Line #{e['line']}: #{e['message']}" }
 end
 
 def validate(file)
   puts "Checking #{file}..."
+  path = File.expand_path("../_site/#{file}", __dir__)
 
-  path = File.expand_path "../_site/#{file}", __dir__
-  results = validator(file).validate_file(path)
+  errors =
+    case File.extname(file)
+    when ".html"
+      validate_html(path)
+    when ".css"
+      validate_css(path)
+    else
+      raise ArgumentError, "Unsupported file type: #{file}"
+    end
 
-  return puts "Valid!" if results.errors.empty?
+  return puts "Valid!" if errors.empty?
 
-  results.errors.each { |err| puts err }
+  errors.each { |err| warn err }
   exit 1
 end
 
 validate "index.html"
-validate File.join "assets", "css", "style.css"
+validate File.join("assets", "css", "style.css")
