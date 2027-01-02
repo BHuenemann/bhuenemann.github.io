@@ -8,7 +8,7 @@ Hello! I am a fourth-year graduate student at the University of Nebraska-Lincoln
 
 See my cv [here](https://bhuenemann.github.io/documents/CV.pdf).
 
-## Publications and Preprints
+## Publications
 
 * On χ-slice pretzel links. [DOI](https://www.sciencedirect.com/science/article/abs/pii/S0166864125003761), [arXiv](https://arxiv.org/abs/2306.01585).  
 with [Sophia Fanelle](https://www.bc.edu/bc-web/schools/morrissey/departments/math/people/grad-students/sophia-fanelle.html), [Evan Huang](https://www.math.princeton.edu/people/evan-huang), [Weizhe Shen](https://www.math.ucdavis.edu/people), [Jonathan Simone](https://www.math.cmu.edu/~jsimone/), and [Hannah Turner](https://sites.google.com/view/hturner/).
